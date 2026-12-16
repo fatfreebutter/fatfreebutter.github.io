@@ -243,6 +243,9 @@ a.panel:hover{border-color:color-mix(in srgb,var(--ink) 28%,transparent)}
 .go{font-size:13.5px;color:var(--ink);display:inline-flex;gap:6px;align-items:center}
 .go b{font-weight:400;display:inline-block;transition:transform .4s var(--ease)}
 a.panel:hover .go b{transform:translate(3px,-3px)}
+.panel-links{display:flex;flex-wrap:wrap;gap:20px}
+.panel-links a{text-decoration:none}
+a.go:hover b{transform:translate(3px,-3px)}
 
 /* toolbox */
 .tool-grid{display:grid;grid-template-columns:repeat(4,1fr)}
@@ -426,9 +429,31 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
     </div>
   </div>
   <div class="panels" id="panels">
-    <a class="panel" style="--n:0" href="https://fatfreebutter.github.io/baseline/">
+    <!-- TODO(thumbnail): cards currently have no images. If you add one, use assets/prompt-forge.webp
+         with a fallback (e.g. assets/prompt-forge.png) and alt="Prompt Forge interface". -->
+    <div class="panel" style="--n:0">
       <div class="panel-l">
-        <span class="mono">Fig 2.1 · In progress</span>
+        <span class="mono">Fig 2.1 · New</span>
+        <div>
+          <span class="mono">AI · Prompt engineering</span>
+          <h3>Prompt Forge</h3>
+        </div>
+      </div>
+      <div class="panel-r">
+        <p>A prompt engineering studio that turns raw, half-formed ideas into structured, production-ready prompts. It breaks a goal into role, context, constraints and output format, lets you compare variants side by side, and exports clean, versioned prompts ready to drop into real LLM applications.</p>
+        <!-- TODO(tech-stack): replace placeholder tags with the real stack -->
+        <div class="tags"><span>TODO: stack</span><span>TODO: stack</span><span>TODO: stack</span></div>
+        <div class="panel-links">
+          <!-- TODO(live-url): replace href="#" with the live demo URL -->
+          <a class="go" href="#" target="_blank" rel="noopener noreferrer">Live demo <b>↗</b></a>
+          <!-- TODO(github-url): replace href="#" with the repository URL -->
+          <a class="go" href="#" target="_blank" rel="noopener noreferrer">GitHub <b>↗</b></a>
+        </div>
+      </div>
+    </div>
+    <a class="panel" style="--n:1" href="https://fatfreebutter.github.io/baseline/">
+      <div class="panel-l">
+        <span class="mono">Fig 2.2 · In progress</span>
         <div>
           <span class="mono">Training · Local-first</span>
           <h3>Baseline</h3>
@@ -440,9 +465,9 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
         <span class="go">Visit the page <b>↗</b></span>
       </div>
     </a>
-    <div class="panel" style="--n:1">
+    <div class="panel" style="--n:2">
       <div class="panel-l">
-        <span class="mono">Fig 2.2</span>
+        <span class="mono">Fig 2.3</span>
         <div>
           <span class="mono">ML · Security</span>
           <h3>Anomaly Detection Pipeline</h3>
@@ -453,9 +478,9 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
         <div class="tags"><span>PyTorch</span><span>scikit-learn</span><span>Python</span></div>
       </div>
     </div>
-    <div class="panel" style="--n:2">
+    <div class="panel" style="--n:3">
       <div class="panel-l">
-        <span class="mono">Fig 2.3</span>
+        <span class="mono">Fig 2.4</span>
         <div>
           <span class="mono">Computer Vision</span>
           <h3>Face Mask Detection</h3>
@@ -510,11 +535,11 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;pa
   <p class="reveal">Open to working student roles, research collaborations, or a good conversation about ML and security.</p>
   <a class="mail reveal" href="mailto:anuragftw1912@gmail.com">anuragftw1912@gmail.com <span aria-hidden="true">→</span></a>
   <div class="links rule reveal">
-    <a class="out" href="https://linkedin.com/in/ultraxcodes" target="_blank" rel="noopener">LinkedIn</a>
-    <a class="out" href="https://github.com/fatfreebutter" target="_blank" rel="noopener">GitHub</a>
+    <a class="out" href="https://linkedin.com/in/ultraxcodes" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <a class="out" href="https://github.com/fatfreebutter" target="_blank" rel="noopener noreferrer">GitHub</a>
     <a href="resume.pdf" download="Anurag_CV.pdf">Download CV</a>
     <a href="playground.html">Playground</a>
-    <a class="out" href="https://buymeacoffee.com/anuragftw1c" target="_blank" rel="noopener">Buy me a book</a>
+    <a class="out" href="https://buymeacoffee.com/anuragftw1c" target="_blank" rel="noopener noreferrer">Buy me a book</a>
   </div>
 </section>
 
