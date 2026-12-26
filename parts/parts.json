@@ -1,0 +1,17 @@
+{
+ "character": "parts/character.glb?d6430b",
+ "clips": "parts/clips.glb?1e4075",
+ "sets": {
+  "delhi": "parts/delhi.glb?1d83fc",
+  "flight": "parts/flight.glb?57d48d",
+  "frankfurt": "parts/frankfurt.glb?1274d0",
+  "lab": "parts/lab.glb?df55f2",
+  "night": "parts/night.glb?b35b16",
+  "office": "parts/office.glb?493801",
+  "ops": "parts/ops.glb?4c572f",
+  "projects": "parts/projects.glb?ddb575",
+  "rhine": "parts/rhine.glb?a228bf",
+  "university": "parts/university.glb?48d694"
+ },
+ "meta": "parts/clips.json"
+}

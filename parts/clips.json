@@ -1,0 +1,807 @@
+{
+ "fps": 30,
+ "rig": "rig.blend",
+ "notes": "30 fps. GLB axes: y up, he faces +z, his left is +x, floor at y 0, origin between the feet or under the seat. travel is how far the web must move him per loop (x, y, z in his own frame) so that planted feet stay still. contact lists [first, last] frames in which a foot or hand is fixed to the ground or a prop. starts and ends say which clip and second join without a jump; ends \"hold\" means keep the last frame. attach places a prop (modelled y up, front +z, origin at its grip) as a child of the bone. scene holds the measures the set must match. Eyes are not animated here.",
+ "clips": {
+  "Float": {
+   "loop": true,
+   "seconds": 12,
+   "about": "Weightless drift, the opening portrait. The only clip with the old float solver."
+  },
+  "Type": {
+   "loop": true,
+   "seconds": 6,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      180
+     ]
+    ],
+    "foot_r": [
+     [
+      0,
+      180
+     ]
+    ],
+    "hands": [
+     [
+      0,
+      180
+     ]
+    ]
+   },
+   "events": {
+    "enter": 2.78
+   },
+   "scene": {
+    "seat": 0.46,
+    "desk": 0.74,
+    "keyboardCentre": [
+     0,
+     0.74,
+     0.394
+    ],
+    "keyTop": 0.762,
+    "note": "x, height, forward from the seat centre; desk front edge about 0.27 forward"
+   },
+   "about": "Fast typing, hits Enter with the right hand, reads the wall, types on."
+  },
+  "Drag": {
+   "loop": true,
+   "seconds": 6,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      180
+     ]
+    ],
+    "foot_r": [
+     [
+      0,
+      180
+     ]
+    ]
+   },
+   "events": {
+    "rightHandDrags": [
+     0.35,
+     1.35
+    ],
+    "leftHandLifts": [
+     2.85,
+     4.0
+    ]
+   },
+   "scene": {
+    "note": "panels about 0.75 forward; first goes from his left to his right at chest height, second from low right to high left"
+   },
+   "about": "Pushes one screen across with a flat right hand, then pinches another and lifts it up to his left. Weight changes feet."
+  },
+  "Walk": {
+   "loop": true,
+   "seconds": 1.0,
+   "travel": [
+    0,
+    0,
+    0.8435
+   ],
+   "stride": 0.8435,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      17
+     ]
+    ],
+    "foot_r": [
+     [
+      15,
+      30
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "about": "Easy confident walk. Move him by travel per loop."
+  },
+  "WalkCase": {
+   "loop": true,
+   "seconds": 1.1,
+   "travel": [
+    0,
+    0,
+    0.7247
+   ],
+   "stride": 0.7247,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      19
+     ]
+    ],
+    "foot_r": [
+     [
+      17,
+      33
+     ],
+     [
+      0,
+      3
+     ]
+    ]
+   },
+   "scene": {
+    "suitcaseHandle": [
+     -0.26,
+     0.693,
+     -0.22
+    ],
+    "note": "the case rolls behind him on its wheels, handle at this point, tilted back about 35 degrees"
+   },
+   "about": "Pulls the case with the right hand, left hand on the backpack strap.",
+   "attach": {
+    "Suitcase": {
+     "bone": "hand_r",
+     "position": [
+      -0.0242,
+      0.1141,
+      0.0126
+     ],
+     "quaternion": [
+      0.7262,
+      0.1277,
+      0.6753,
+      -0.0183
+     ],
+     "note": "or parent it to his root at scene.suitcaseHandle, steadier"
+    }
+   }
+  },
+  "StairsUp": {
+   "loop": true,
+   "seconds": 1.6,
+   "travel": [
+    0,
+    0.36,
+    0.56
+   ],
+   "stride": 0.56,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      30
+     ]
+    ],
+    "foot_r": [
+     [
+      24,
+      48
+     ],
+     [
+      0,
+      6
+     ]
+    ]
+   },
+   "scene": {
+    "rise": 0.18,
+    "tread": 0.28,
+    "ballOfLeftFootAtStart": [
+     0.095,
+     0.1836,
+     0.3456
+    ],
+    "note": "at second 0 the ball of the left foot lands on a tread, 0.12 m from the front edge of that tread"
+   },
+   "about": "Climbs aircraft steps with the case in his right hand, body leaning against its weight.",
+   "attach": {
+    "Suitcase": {
+     "bone": "hand_r",
+     "position": [
+      -0.0242,
+      0.1141,
+      0.0126
+     ],
+     "quaternion": [
+      0.9549,
+      -0.0446,
+      0.2918,
+      -0.033
+     ],
+     "note": "carried by its handle, hangs down"
+    }
+   }
+  },
+  "LookBack": {
+   "loop": false,
+   "seconds": 4.2,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      126
+     ]
+    ],
+    "foot_r": [
+     [
+      0,
+      126
+     ]
+    ]
+   },
+   "events": {
+    "look": [
+     1.2,
+     3.0
+    ]
+   },
+   "starts": {
+    "clip": "StairsUp",
+    "at": 0
+   },
+   "ends": {
+    "clip": "StairsUp",
+    "at": 0
+   },
+   "about": "Stops on the steps, looks back over his left shoulder, a small nod to home, turns and goes on.",
+   "attach": {
+    "Suitcase": {
+     "bone": "hand_r",
+     "position": [
+      -0.0242,
+      0.1141,
+      0.0126
+     ],
+     "quaternion": [
+      0.9549,
+      -0.0446,
+      0.2918,
+      -0.033
+     ],
+     "note": "same as StairsUp"
+    }
+   }
+  },
+  "SitTrain": {
+   "loop": true,
+   "seconds": 8,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      240
+     ]
+    ],
+    "foot_r": [
+     [
+      0,
+      240
+     ]
+    ],
+    "hands": [
+     [
+      0,
+      240
+     ]
+    ]
+   },
+   "scene": {
+    "seat": 0.46,
+    "sillHeight": 0.74,
+    "sillFromCentre": 0.32,
+    "note": "window on his left (+x)"
+   },
+   "about": "Leans back, legs stretched and crossed at the ankles, left hand on the window sill, follows the landscape."
+  },
+  "StandLookUp": {
+   "loop": false,
+   "seconds": 8,
+   "contact": {
+    "foot_r": [
+     [
+      0,
+      112
+     ],
+     [
+      131,
+      150
+     ],
+     [
+      170,
+      240
+     ]
+    ],
+    "foot_l": [
+     [
+      0,
+      130
+     ],
+     [
+      150,
+      240
+     ]
+    ]
+   },
+   "events": {
+    "lookUp": [
+     1.6,
+     3.4
+    ],
+    "turn": [
+     3.75,
+     5.65
+    ],
+    "grin": 6.3
+   },
+   "starts": "own pose, back turned to the visitor (152 degrees)",
+   "ends": "hold",
+   "about": "Back to the visitor, right hand on the strap. Looks up at the building, breathes out, turns with three steps and faces the visitor with a lifted chest: the grin goes here."
+  },
+  "LiftOff": {
+   "loop": false,
+   "seconds": 4.4,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      46
+     ]
+    ],
+    "foot_r": [
+     [
+      0,
+      46
+     ]
+    ]
+   },
+   "events": {
+    "notice": 0.55,
+    "dip": 1.05,
+    "toesLeave": 1.6
+   },
+   "starts": "own standing pose",
+   "ends": {
+    "clip": "Float",
+    "at": 0
+   },
+   "about": "Notices he gets light, looks at his feet, dips, rises off his toes, arms open, drifts into Float."
+  },
+  "Conduct": {
+   "loop": true,
+   "seconds": 8,
+   "about": "Lab loop. Both hands turn a ball of light, stretch it wide, draw high with the right, fold it back."
+  },
+  "SwipeL": {
+   "loop": false,
+   "seconds": 1.5,
+   "events": {
+    "push": 0.36,
+    "release": 0.62
+   },
+   "starts": {
+    "clip": "Conduct",
+    "at": 0
+   },
+   "ends": {
+    "clip": "Conduct",
+    "at": 1.5
+   },
+   "about": "Left hand throws the ring towards his left, +x, the right edge of the screen. Back of the hand leads."
+  },
+  "SwipeR": {
+   "loop": false,
+   "seconds": 1.6,
+   "events": {
+    "push": 0.44,
+    "release": 0.8
+   },
+   "starts": {
+    "clip": "Conduct",
+    "at": 0
+   },
+   "ends": {
+    "clip": "Conduct",
+    "at": 1.6
+   },
+   "about": "Right hand sweeps from high on his left down to his right, -x, the left edge of the screen. Wider and heavier than SwipeL."
+  },
+  "Grab": {
+   "loop": false,
+   "seconds": 1.5,
+   "events": {
+    "grasp": 0.7,
+    "palmOpen": 1.35
+   },
+   "starts": {
+    "clip": "Conduct",
+    "at": 0
+   },
+   "ends": "hold",
+   "about": "Reaches up and out to a tile, closes on it, draws it in and opens the palm under it. Ends holding, so Open or a fade to Conduct can follow.",
+   "attach": {
+    "Tile": {
+     "bone": "hand_r",
+     "position": [
+      -0.0242,
+      0.1141,
+      0.0126
+     ],
+     "quaternion": [
+      -0.2629,
+      0.8247,
+      0.4793,
+      0.1449
+     ],
+     "note": "tile floats about 0.10 m above this point"
+    }
+   }
+  },
+  "Open": {
+   "loop": false,
+   "seconds": 1.8,
+   "events": {
+    "pull": 0.45,
+    "wide": 0.86
+   },
+   "starts": {
+    "clip": "Grab",
+    "at": 1.5
+   },
+   "ends": "hold",
+   "about": "Both hands pinch the tile and pull it open into a large panel, left high, right low, then frame it. Fade to Conduct when it closes."
+  },
+  "PhoneTalk": {
+   "loop": true,
+   "seconds": 8,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      240
+     ]
+    ],
+    "foot_r": [
+     [
+      0,
+      240
+     ]
+    ],
+    "hand_r": [
+     [
+      0,
+      240
+     ]
+    ]
+   },
+   "about": "Right hand holds the phone to the ear, left hand explains. Weight on the left leg, right foot crossed in front.",
+   "attach": {
+    "Phone": {
+     "bone": "hand_r",
+     "position": [
+      -0.0242,
+      0.1141,
+      0.0126
+     ],
+     "quaternion": [
+      -0.1602,
+      0.2173,
+      -0.0195,
+      -0.9627
+     ],
+     "note": "screen (+z) faces his ear"
+    }
+   }
+  },
+  "Hammer": {
+   "loop": true,
+   "seconds": 2.0,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      60
+     ]
+    ],
+    "foot_r": [
+     [
+      0,
+      60
+     ]
+    ],
+    "hand_l": [
+     [
+      0,
+      60
+     ]
+    ]
+   },
+   "events": {
+    "strike": 0,
+    "rebound": 0.12,
+    "top": 1.42
+   },
+   "scene": {
+    "anvilTop": 0.68,
+    "anvilForward": 0.53,
+    "blockSize": [
+     0.18,
+     0.07,
+     0.14
+    ],
+    "note": "hammer head meets the top of the block at second 0"
+   },
+   "about": "Heavy one-handed blow from behind the ear, knees give at the hit, the left hand steadies the block.",
+   "attach": {
+    "Hammer": {
+     "bone": "hand_r",
+     "position": [
+      -0.0242,
+      0.1141,
+      0.0126
+     ],
+     "quaternion": [
+      -0.2026,
+      -0.9372,
+      -0.0719,
+      0.2748
+     ],
+     "note": "handle along +y, striking face +z, head about 0.24 m from the grip"
+    }
+   }
+  },
+  "Lift": {
+   "loop": true,
+   "seconds": 3.4,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      102
+     ]
+    ],
+    "foot_r": [
+     [
+      0,
+      102
+     ]
+    ],
+    "hand_l": [
+     [
+      0,
+      102
+     ]
+    ],
+    "hand_r": [
+     [
+      0,
+      102
+     ]
+    ]
+   },
+   "events": {
+    "pull": 0.22,
+    "top": [
+     0.92,
+     1.25
+    ]
+   },
+   "about": "Bent-over row: flat back, quick pull to the waist, one beat of squeeze, slow way down.",
+   "attach": {
+    "Barbell": {
+     "bone": "hand_r",
+     "position": [
+      0.2099,
+      0.1522,
+      0.1963
+     ],
+     "quaternion": [
+      0.9435,
+      0.0696,
+      0.324,
+      -0.0062
+     ],
+     "note": "bar along x, origin at its middle; hands 0.60 m apart"
+    }
+   }
+  },
+  "PickPoint": {
+   "loop": false,
+   "seconds": 4.0,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      120
+     ]
+    ],
+    "foot_r": [
+     [
+      0,
+      120
+     ]
+    ]
+   },
+   "events": {
+    "pinch": 2.42,
+    "lift": 2.6,
+    "show": 3.25
+   },
+   "ends": "hold",
+   "scene": {
+    "redPoint": [
+     -0.03,
+     1.155,
+     0.587
+    ]
+   },
+   "about": "Thinks with a finger on his chin, scans, spots it, leans in, plucks the red point and holds it up.",
+   "attach": {
+    "RedPoint": {
+     "bone": "hand_r",
+     "position": [
+      -0.0369,
+      0.1129,
+      0.0741
+     ],
+     "quaternion": [
+      0.5382,
+      0.562,
+      0.3978,
+      -0.4859
+     ]
+    }
+   }
+  },
+  "MaskOn": {
+   "loop": false,
+   "seconds": 2.8,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      84
+     ]
+    ],
+    "foot_r": [
+     [
+      0,
+      84
+     ]
+    ]
+   },
+   "events": {
+    "onFace": 0.85,
+    "hooked": 1.5,
+    "pinchNose": 1.95
+   },
+   "ends": "hold",
+   "about": "Lifts the mask with both hands, hooks both ears, pinches the nose wire, lets go and gives a thumb up.",
+   "attach": {
+    "Mask": {
+     "bone": "hand_r",
+     "position": [
+      -0.0654,
+      0.1303,
+      0.0701
+     ],
+     "quaternion": [
+      0.2308,
+      0.82,
+      0.4863,
+      0.1945
+     ],
+     "to": 0.85,
+     "note": "in the hands until 0.85 s, then fixed to the head"
+    }
+   }
+  },
+  "MaskOff": {
+   "loop": false,
+   "seconds": 2.6,
+   "contact": {
+    "foot_l": [
+     [
+      0,
+      78
+     ]
+    ],
+    "foot_r": [
+     [
+      0,
+      78
+     ]
+    ]
+   },
+   "events": {
+    "unhooked": 0.8,
+    "offFace": 1.0,
+    "breath": 1.75
+   },
+   "starts": {
+    "clip": "MaskOn",
+    "at": 2.8
+   },
+   "ends": "hold",
+   "about": "Only the right hand: unhooks one ear, sweeps the mask away, breathes out.",
+   "attach": {
+    "Mask": {
+     "bone": "hand_r",
+     "position": [
+      -0.0369,
+      0.1125,
+      0.0739
+     ],
+     "quaternion": [
+      0.1283,
+      0.9086,
+      0.3128,
+      -0.2451
+     ],
+     "from": 0.8,
+     "note": "swings from its right loop, held by the pinch"
+    }
+   }
+  },
+  "SitRoof": {
+   "loop": true,
+   "seconds": 8,
+   "contact": {
+    "foot_r": [
+     [
+      0,
+      240
+     ]
+    ],
+    "hand_l": [
+     [
+      0,
+      240
+     ]
+    ]
+   },
+   "scene": {
+    "roofHeight": 0.46,
+    "edgeForward": 0.36,
+    "note": "left leg hangs over the edge, right foot on the roof, left hand on the roof behind him"
+   },
+   "about": "Leans back on the left hand, right arm over the raised knee, left leg swings over the edge."
+  },
+  "Salute": {
+   "loop": false,
+   "seconds": 2.6,
+   "contact": {
+    "hand_l": [
+     [
+      0,
+      78
+     ]
+    ],
+    "foot_r": [
+     [
+      0,
+      78
+     ]
+    ]
+   },
+   "events": {
+    "touch": 0.72,
+    "flick": 1.26
+   },
+   "starts": {
+    "clip": "SitRoof",
+    "at": 0
+   },
+   "ends": {
+    "clip": "SitRoof",
+    "at": 2.6
+   },
+   "about": "Two fingers to the brow, one beat, an easy flick to the visitor. Grin at the flick."
+  }
+ }
+}
