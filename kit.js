@@ -53,7 +53,12 @@ export function slab(w,h,d,r){const b=Math.min(r,d)*.3,g=new T.ExtrudeGeometry(o
 export function plate(w,h,r){const g=new T.ShapeGeometry(outline(w,h,r),6),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5);return g}
 export function canvas(w,h,paint){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');paint(x,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 let blur
-export function soft(){return blur??=canvas(64,64,(x)=>{const g=x.createRadialGradient(32,32,0,32,32,32);for(let i=0;i<=12;i++){const k=i/12;g.addColorStop(k,`rgba(255,255,255,${Math.exp(-k*k*5)*(1-k)})`)}x.fillStyle=g;x.fillRect(0,0,64,64)})}
+// Written as plain numbers: Safari turns faint pixels of a canvas into coloured specks.
+export function soft(){
+ if(blur)return blur
+ const n=64,d=new Uint8Array(n*n*4).fill(255);for(let i=0;i<n*n;i++){const k=Math.min(1,Math.hypot(i%n-31.5,(i/n|0)-31.5)/32);d[i*4+3]=Math.round(255*Math.exp(-k*k*5)*(1-k))}
+ blur=new T.DataTexture(d,n,n);blur.magFilter=T.LinearFilter;blur.minFilter=T.LinearMipmapLinearFilter;blur.generateMipmaps=true;blur.needsUpdate=true;return blur
+}
 export function glow(color,size,opacity=1){const s=new T.Sprite(new T.SpriteMaterial({map:soft(),color,opacity,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));s.scale.setScalar(size);return s}
 // Round points in one draw call. Every point has a colour, a size and a phase. `move` is GLSL that may change p, c and s.
 export function dots(n,put,{move='',size=1,add=true,uniforms={},soft=true}={}){

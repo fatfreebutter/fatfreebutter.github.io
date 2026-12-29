@@ -18,11 +18,17 @@ export function wear(gltf,cam){
  const eye=bones.eye_l.getWorldPosition(V()),crown=new T.Box3().setFromObject(model).max.y
  height.eye=eye.y;size=crown-eye.y;head.getWorldPosition(skull);skull.y=eye.y;mind.copy(head.worldToLocal(skull.clone()))
  model.traverse(o=>{for(const k in o.morphTargetDictionary||{})(morphs[k.replace(/_?([LR])$/,'_$1')]??=[]).push([o.morphTargetInfluences,o.morphTargetDictionary[k]])})
- dress()
+ dress();model.traverse(even)
  for(const n of names)if(bones[n])pose[n]=bones[n].quaternion.clone()
  mixer=new T.AnimationMixer(model);learn(gltf.animations)
 }
 export function learn(animations){for(const c of animations||[]){if(clips[c.name])clips[c.name].stop();const a=clips[c.name]=mixer.clipAction(c);a.play();a.setEffectiveWeight(0)}}
+// The number of shapes is part of a shader. With empty ones up to ten, all stickers and hair share theirs, and Safari starts seconds sooner.
+function even(o){
+ const g=o.isMesh&&o.geometry,shapes=g&&g.morphAttributes.position;if(!shapes?.length||shapes.length>=10)return
+ for(const list of Object.values(g.morphAttributes)){const zero=new T.BufferAttribute(new Float32Array(list[0].count*list[0].itemSize),list[0].itemSize);while(list.length<10)list.push(zero)}
+ while(o.morphTargetInfluences.length<10)o.morphTargetInfluences.push(0)
+}
 // Until the real clips arrive, the nearest old one stands in.
 const NEAR={Conduct:'Present',SwipeL:'Present',SwipeR:'Present',Grab:'Present',Open:'Present',Walk:'Glide',WalkCase:'Glide',StairsUp:'Glide',Salute:'Wave',PickPoint:'Present',Drag:'Present'}
 export const has=n=>!!clips[n],lasts=n=>(clips[n]||clips[NEAR[n]]||clips.Float)?.getClip().duration||1

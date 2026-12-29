@@ -6,12 +6,12 @@ import {createPost,KINDS} from './post.js'
 import * as hero from './hero.js'
 import {prepare} from './sets.js'
 import {cinema,fabric} from './cinema.js'
-import {tiers,scale,governor} from './performance.js'
+import {tiers,scale,governor,pocket,pocketGovernor} from './performance.js'
 import {detail} from './lod.js'
 import scenes from './scenes/index.js'
 const labScene=scenes.find(s=>s.id==='lab')
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
-const canvas=$('canvas'),intro=$('#intro'),tip=$('output'),card=$('#card'),sections=scenes.map(s=>document.getElementById(s.id)),articles=sections.map(s=>s.querySelector('.beat'))
+const canvas=$('canvas'),tip=$('output'),card=$('#card'),sections=scenes.map(s=>document.getElementById(s.id)),articles=sections.map(s=>s.querySelector('.beat'))
 const N=scenes.length,LAST=N-1,reduced=matchMedia('(prefers-reduced-motion: reduce)'),query=new URLSearchParams(location.search)
 const PACE=.62      // screens of scrolling per unit of scene length: the one knob for how long the whole film is
 scenes.forEach((s,i)=>{s.len=i===LAST?(s.len-1)*PACE+1:s.len*PACE;if(s.out)s.out[1]*=PACE;s.i=i;sections[i].style.setProperty('--len',s.len);sections[i].dataset.side=s.side||'left'})
@@ -68,9 +68,11 @@ const beat=(s,t)=>bump(t,s.beat[0]-(s.i?0:1),s.beat[0]+.08,s.beat[1]-.08,s.beat[
 
 // ---------- picture ----------
 const modes=['high','standard','low','lite'],forced=modes.indexOf(query.get('quality'))
-const limited=navigator.connection?.saveData||navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2
-const adapt=governor()
-let renderer,post,parts={sets:{}},quality=forced>=0?forced:limited?3:navigator.hardwareConcurrency<=4?2:1
+// A phone or tablet. iPhones report few cores whatever they can do, so cores say nothing here. ?phone tries it on a computer.
+const mobile=forced<0&&(query.has('phone')||matchMedia('(pointer:coarse)').matches)
+const limited=navigator.connection?.saveData||navigator.deviceMemory<=2||!mobile&&navigator.hardwareConcurrency<=2
+const adapt=mobile?pocketGovernor():governor();let level=0,sized=''
+let renderer,post,parts={sets:{}},quality=forced>=0?forced:limited?3:mobile?1:navigator.hardwareConcurrency<=4?2:1
 let lite=false
 const select=$('#display')
 select.value=modes[forced]||'auto'
@@ -85,7 +87,7 @@ async function illustrated(){
  if(lite)return
  lite=true;ready=false;quality=3
  const i=Math.max(0,current),id=location.hash.slice(1)
- intro.hidden=true;document.body.classList.add('fallback')
+ document.body.classList.add('fallback')
  post?.a.dispose();post?.b.dispose();renderer?.dispose();renderer=null
  resize();page(0,i)
  const target=scenes.findIndex(s=>s.id===id)
@@ -121,7 +123,9 @@ function studio(){
 function resize(){
  W=canvas.clientWidth||innerWidth;H=canvas.clientHeight||innerHeight;phone=W/H<=1.1;tops=sections.map(s=>s.offsetTop)
  if(!renderer||lite)return
- const [, ,samples,shadow]=tiers[quality],r=scale(quality,W,H,devicePixelRatio||1)
+ const [, ,samples,shadow]=tiers[quality],r=mobile?Math.min(devicePixelRatio||1,pocket[level],Math.sqrt(2.2e6/(W*H))):scale(quality,W,H,devicePixelRatio||1)
+ // Hiding the address bar also fires resize. Setting the same size again would clear the picture and make every buffer anew.
+ const now=[W,H,r,quality].join();if(now===sized)return;sized=now
  renderer.setPixelRatio(r);renderer.setSize(W,H,false)
  post.size(canvas.width,canvas.height,samples,quality);screen.value=canvas.height
  if(shadow&&key.shadow.mapSize.x!==shadow){
@@ -150,16 +154,20 @@ async function fetchSet(name){
   stage.forEach((x,i)=>{if(x&&scenes[i].set===name){x.real=o;x.warm=false}})
  }catch(e){console.info('Set '+name+' did not load, using a simple one: '+e.message);o.missing=true}
 }
+const single=r=>{if(mobile)r.traverse(o=>{for(const m of [o.material].flat())if(m)m.forceSinglePass=true})} // see-through things in one pass: half the shaders and draws
 async function warm(i){ // compile and upload before the scene is seen
  const o=stage[i];if(!o||o.warm)return;o.warm=true
- const list=[o.g,o.real?.root].filter(Boolean),was=list.map(r=>r.visible);list.forEach(r=>r.visible=true)
- try{const p=renderer.compileAsync(world,camera);list.forEach((r,j)=>r.visible=was[j]);await Promise.race([p,new Promise(r=>setTimeout(r,2500))])}catch{}
+ const list=[o.g,o.real?.root].filter(Boolean),was=list.map(r=>r.visible);list.forEach(r=>{r.visible=true;single(r)})
+ // Shaders depend on where they draw to. Without this they were built for the screen, never used, and built again at first sight.
+ renderer.setRenderTarget(post.a)
+ try{const p=renderer.compileAsync(world,camera);list.forEach((r,j)=>r.visible=was[j]);await Promise.race([p,new Promise(r=>setTimeout(r,10000))])}catch{}
  for(const r of list)r.traverse(m=>{for(const q of [m.material].flat())if(q)for(const k of ['map','emissiveMap'])if(q[k])renderer.initTexture(q[k])})
 }
 async function supply(){
  if(busy||supplied===current||lite)return;busy=true
  try{
   const i=current,dir=flow.v<0?-1:1,near=[i,i+dir,i-dir,...(quality<2?[i+2*dir]:[])].filter(j=>j>=0&&j<N)
+  for(const j of near)if(stills[j]&&!sets[scenes[j].set]?.root)new Image().src=stills[j]
   for(const j of near){
    if(!stage[j]){build(j);await pause()}
    if(lite)return
@@ -169,9 +177,18 @@ async function supply(){
    if(i!==current||lite)return
   }
   supplied=i
-  stage.forEach((o,j)=>{if(o&&Math.abs(j-current)>3){free(o.g);stage[j]=null}})
-  for(const n in sets)if(sets[n].root&&!scenes.some((s,j)=>s.set===n&&Math.abs(j-current)<=3)){sets[n].root.removeFromParent();sets[n].dispose();stage.forEach(o=>{if(o?.real===sets[n])o.real=null});delete sets[n]}
+  const keep=mobile?2:3
+  stage.forEach((o,j)=>{if(o&&Math.abs(j-current)>keep){free(o.g);stage[j]=null}})
+  for(const n in sets)if(sets[n].root&&!scenes.some((s,j)=>s.set===n&&Math.abs(j-current)<=keep)){sets[n].root.removeFromParent();sets[n].dispose();stage.forEach(o=>{if(o?.real===sets[n])o.real=null});delete sets[n]}
  }finally{busy=false}
+}
+// Until the room of a scene is here, its still picture stands in for the empty one.
+const cover=new Image();cover.id='cover';cover.alt='';canvas.after(cover)
+const stills=scenes.map(s=>s.set?'posters/'+(s.id==='flight'?'flight-still':s.id)+'.webp':'')
+function curtain(i){
+ const name=scenes[i].set,on=!!name&&!sets[name]?.root&&!sets[name]?.missing&&!still()
+ if(on&&cover.at!==i){cover.at=i;cover.src=stills[i];cover.dataset.side=scenes[i].side||'left'}
+ if(cover.on!==on){cover.on=on;cover.classList.toggle('on',on)}
 }
 const pause=()=>new Promise(r=>setTimeout(r,0))
 
@@ -207,11 +224,12 @@ function shoot(i,x,target,now,dt,first){
  if(first&&!i)hero.stick(dt,still())
  s.update?.(t,ctx)
  // Re-evaluate projected size on camera travel, not every idle frame.
- if(o.real&&(o.real.level!==quality||o.real.shot!==i||Math.abs(t-o.real.atTime)>.035)){
+ // Phones skip it: the models are light enough, and simplifying them stops the page while it scrolls.
+ if(!mobile&&o.real&&(o.real.level!==quality||o.real.shot!==i||Math.abs(t-o.real.atTime)>.035)){
   detail(o.real.root,quality,camera)
   Object.assign(o.real,{level:quality,shot:i,atTime:t})
  }
- if(hero.root.userData.level!==quality){
+ if(!mobile&&hero.root.userData.level!==quality){
   detail(hero.root,quality,camera);hero.root.userData.level=quality
  }
  // light turns with the camera around him, so both rims always draw his outline
@@ -225,8 +243,8 @@ function shoot(i,x,target,now,dt,first){
  const ground=typeof s.ground==='function'?s.ground(t):s.ground;under.visible=ground!=null&&!!o.real&&hero.root.visible&&quality<2
  if(under.visible)under.position.set(hero.root.position.x,ground,hero.root.position.z)
  const here=target===post.a?'A':'B',blur=typeof s.dof==='function'?s.dof(t):s.dof||0
- post.u['l'+here].value.set(camera.near,camera.far,camera.position.distanceTo(hero.skull),blur);post.u['p'+here].value.set(o.real?1/Math.tan(camera.fov*Math.PI/360):0,s.crease??.8)
- finish(renderer,target,s.set,ctx,quality)
+ post.u['l'+here].value.set(camera.near,camera.far,camera.position.distanceTo(hero.skull),blur);post.u['p'+here].value.set(o.real&&!mobile?1/Math.tan(camera.fov*Math.PI/360):0,s.crease??.8)
+ finish(renderer,target,s.set,ctx,mobile?2:quality)
  renderer.setRenderTarget(target);renderer.clear();renderer.render(world,camera)
  return s.rush?.(t,ctx)||0
 }
@@ -236,7 +254,7 @@ function draw(now){
  requestAnimationFrame(draw)
  if(document.hidden||renderer.getContext().isContextLost()){last=now;return}
  const raw=now-last,dt=clamp(raw/1000,0,.1);last=now
- if(born)age=(now-born)/1000;else if(intro.hidden||intro.classList.contains('done')){born=now;document.body.classList.add('born');hero.greet()}
+ if(born)age=(now-born)/1000;else{born=now;document.body.classList.add('born');hero.greet()}
  // a far jump: shut, move, open
  if(jump.to!=null){jump.v=Math.min(1,jump.v+dt*4.5);if(jump.v>=1){scrollTo({top:jump.to,behavior:'instant'});jump.to=null;flow.x=readScroll();flow.v=0}}else jump.v=Math.max(0,jump.v-dt*2.6)
  // A critically damped chase turns wheel steps into one glide. It always ends exactly on the scroll position.
@@ -246,7 +264,7 @@ function draw(now){
   flow.x=want+(d+h*dt)*f;flow.v=(flow.v-w*h*dt)*f
  }
  x=clamp(flow.x,0,END);const i=still()?i0:clamp(S.findLastIndex(s=>s<=x+1e-6),0,LAST)
- page(x,i)
+ page(x,i);curtain(i)
  const damp=1-Math.exp(-dt*5);pointer.sx=mix(pointer.sx,pointer.on?pointer.x:0,damp);pointer.sy=mix(pointer.sy,pointer.on?pointer.y:0,damp)
  // two pictures only while a transition runs
  let a=i,k=0,type=0
@@ -264,9 +282,9 @@ function draw(now){
   cost.n++;cost.sum+=raw;cost.worst=Math.max(cost.worst,raw)
   if(cost.n===50){cost.list.push(+(cost.sum/50).toFixed(1));if(cost.list.length>60)cost.list.shift();cost.n=cost.sum=0}
   if(forced<0){
-   const next=adapt(quality,raw)
+   const next=adapt(mobile?level:quality,raw)
    if(next===3){illustrated();return}
-   if(next!==quality){quality=next;supplied=-1;resize()}
+   if(mobile){if(next!==level){level=next;resize()}}else if(next!==quality){quality=next;supplied=-1;resize()}
   }
  }
  supply()
@@ -331,31 +349,36 @@ const watchCard=()=>{if(!card.hidden&&!['home','lab'].includes(live()?.id))close
 // ---------- start ----------
 // Draw fewer pixels if this device cannot keep up: see cost in draw().
 async function start(){
- const fallback=on=>document.body.classList.toggle('fallback',on),open=()=>{intro.classList.add('done');setTimeout(()=>intro.hidden=true,800)}
- resize();page(readScroll(),0)
+ const fallback=on=>document.body.classList.toggle('fallback',on)
+ resize();page(readScroll(),0);document.body.classList.add('up')
  if(quality===3)return illustrated()
- const slow=setTimeout(()=>{if(!lite){fallback(true);resize();open()}},intro.hidden?900:6000)
+ // Nothing hides the page while it loads: his name is there at once. Whoever scrolls first, or waits long, gets the still pictures of every scene, and the film takes over at the same place.
+ let posters,shown=false
+ const stills=async()=>{if(lite||ready||shown)return;shown=true;fallback(true);resize();const p=await import('./posters.js').catch(()=>{});if(!ready&&!lite)posters=p?.activatePosters()},early=()=>{if(scrollY>8)stills()},slow=setTimeout(stills,still()?900:mobile?9000:6000)
+ addEventListener('scroll',early,{passive:true});early()
  renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'})
  renderer.toneMapping=T.NeutralToneMapping;renderer.toneMappingExposure=1;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.autoClear=false
  if(!renderer.extensions.has('EXT_color_buffer_float')&&!renderer.extensions.has('EXT_color_buffer_half_float'))return illustrated()
- post=createPost(renderer)
+ post=createPost(renderer,mobile)
  Object.assign(key.shadow.camera,{left:-1.7,right:1.7,top:1.7,bottom:-1.7,near:.5,far:14});key.shadow.mapSize.set(phone?1024:2048,phone?1024:2048);key.shadow.bias=-.002;key.shadow.normalBias=0;key.shadow.radius=5
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback(true);resize()});canvas.addEventListener('webglcontextrestored',()=>{if(!lite){studio();fallback(false);resize()}})
  studio();resize()
  parts=await fetch('parts/parts.json').then(r=>r.json()).catch(()=>parts);parts.sets??={}
  fetch('logos.json').then(r=>r.json()).then(j=>{Object.assign(logos,j);labScene.logos(j)}).catch(e=>console.info('Logos did not load: '+e.message))
- const say=v=>$('#load').textContent='LOADING　'+Math.round(v*92)+'%'
  if(!parts.character)console.info('character.glb is not there yet, using the earlier avatar')
- const [body,moves,props]=await Promise.all([read(parts.character||'avatar.glb',say),parts.clips?read(parts.clips).catch(e=>console.info('Clips did not load: '+e.message)):console.info('clips.glb is not there yet, using the earlier clips'),parts.props?read(parts.props).catch(()=>null):null,parts.meta?fetch(parts.meta).then(r=>r.json()).then(j=>Object.assign(hero.meta,j.clips||j)).catch(()=>{}):null])
- fabric(body.scene);hero.wear(body,camera);if(moves)hero.learn(moves.animations);if(props)hero.equip(props)
- const i=scenes.findIndex(s=>'#'+s.id===location.hash)
- clockAt=performance.now();ready=true;clearTimeout(slow);fallback(false);resize()
+ const [body,moves,props]=await Promise.all([read(parts.character||'avatar.glb'),parts.clips?read(parts.clips).catch(e=>console.info('Clips did not load: '+e.message)):console.info('clips.glb is not there yet, using the earlier clips'),parts.props?read(parts.props).catch(()=>null):null,parts.meta?fetch(parts.meta).then(r=>r.json()).then(j=>Object.assign(hero.meta,j.clips||j)).catch(()=>{}):null])
+ fabric(body.scene);hero.wear(body,camera);single(hero.root);if(moves)hero.learn(moves.animations);if(props)hero.equip(props)
+ const at=()=>document.body.classList.contains('fallback')&&current>0?current:scenes.findIndex(s=>'#'+s.id===location.hash)
+ const first=Math.max(0,at());build(first)
+ await Promise.race([Promise.all([fetchSet(scenes[first].set).then(()=>warm(first)),post.compile()]),new Promise(r=>setTimeout(r,8000))])
+ if(lite)return
+ const i=at()
+ clockAt=performance.now();ready=true;clearTimeout(slow);removeEventListener('scroll',early);posters?.();fallback(false);resize()
  if(i>0)go(i,true);else flow.x=readScroll()
- current=-1;page(flow.x,clamp(S.findLastIndex(s=>s<=flow.x),0,LAST));build(current)
- await Promise.race([warm(current),new Promise(r=>setTimeout(r,2500))]);post.compile()
- requestAnimationFrame(t=>{last=t;draw(t);$('#load').textContent='WELCOME　✳';setTimeout(open,250)})
+ current=-1;page(flow.x,clamp(S.findLastIndex(s=>s<=flow.x),0,LAST))
+ requestAnimationFrame(t=>{last=t;draw(t)})
 }
 reduced.addEventListener('change',()=>location.reload())
 document.documentElement.classList.toggle('still',still())
-window.film={S,scenes,cost,stopAt,from,until,go,stage,sets,get x(){return flow.x},get quality(){return quality},get renderer(){return renderer},at(v){scrollTo({top:yOf(v),behavior:'instant'})},settle(){flow.x=readScroll();flow.v=0}}
+window.film={get ready(){return ready},S,scenes,cost,stopAt,from,until,go,stage,sets,get x(){return flow.x},get quality(){return quality},get level(){return level},mobile,get renderer(){return renderer},at(v){scrollTo({top:yOf(v),behavior:'instant'})},settle(){flow.x=readScroll();flow.v=0}}
 start().catch(e=>{console.warn('Opening illustrated mode',e);illustrated()})

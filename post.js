@@ -144,13 +144,13 @@ void main(){
  #include <colorspace_fragment>
  gl_FragColor.rgb+=(hash(vUv*917.+fract(time)*31.)-.5)*grain;
 }`
-export function createPost(renderer){
- const q=renderer.capabilities,make=()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType),generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+export function createPost(renderer,mobile){
+ const q=renderer.capabilities,make=()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4,depthTexture:mobile?null:new T.DepthTexture(4,4,T.UnsignedIntType),generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
  const a=make(),b=make(),u={tier:{value:0},fade:{value:0},tA:{value:a.texture},tB:{value:b.texture},dA:{value:a.depthTexture},dB:{value:b.depthTexture},lA:{value:new T.Vector4()},lB:{value:new T.Vector4()},pA:{value:new T.Vector2()},pB:{value:new T.Vector2()},k:{value:0},kind:{value:0},time:{value:0},aspect:{value:1},jump:{value:0},rush:{value:0},glow:{value:.8},grain:{value:.035},shade:{value:.42},lines:{value:new T.Color(1,1,1)}}
  const view=new T.OrthographicCamera(-1,1,1,-1,0,1),scene=new T.Scene();scene.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:shader})))
  return {a,b,u,size(w,h,samples,tier){u.tier.value=tier;for(const t of [a,b]){
  if(t.samples!==samples)t.dispose()
  t.samples=samples;t.texture.generateMipmaps=tier<2;t.texture.minFilter=tier<2?T.LinearMipmapLinearFilter:T.LinearFilter
  if(t===b&&tier===2)t.setSize(1,1);else t.setSize(w,h)
- }u.aspect.value=w/h},draw(){renderer.setRenderTarget(null);renderer.render(scene,view)},compile(){renderer.compile(scene,view)}}
+ }u.aspect.value=w/h},draw(){renderer.setRenderTarget(null);renderer.render(scene,view)},compile(){renderer.setRenderTarget(null);return renderer.compileAsync(scene,view)}}
 }

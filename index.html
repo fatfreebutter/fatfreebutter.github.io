@@ -16,13 +16,8 @@
 <link rel="stylesheet" href="style.css"><link rel="modulepreload" href="three.js"><link rel="modulepreload" href="film.js">
 </head><body class="fallback" data-scene="home">
 <noscript><style>footer,#groups,.how,#card{display:none!important}main,main a{pointer-events:auto!important}.pin{overflow:visible}.beat{opacity:1!important}</style></noscript>
-<div id="intro" hidden><div class="roll" aria-hidden="true">NEW DELHI ✳ FREIBURG ✳ CLOUD SECURITY ✳ MACHINE LEARNING ✳ NEW DELHI ✳ FREIBURG ✳ CLOUD SECURITY ✳ MACHINE LEARNING ✳ </div><div><p id="load">LOADING　0%</p><button id="skip">Skip</button></div></div>
 <script>
 document.body.classList.remove('fallback')
-// The loader never holds the page: any key, scroll, tap or eight seconds dismisses it.
-{const intro=document.getElementById('intro'),leave=()=>intro.hidden=true
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)intro.hidden=false
-for(const e of ['click','keydown','wheel','touchmove'])addEventListener(e,leave,{once:true,passive:true});setTimeout(leave,8000)}
 // Start the two big files while the code is still loading, unless this visitor saves data or gets still pictures.
 if(!navigator.connection?.saveData&&!(navigator.deviceMemory<=2)&&!/quality=lite/.test(location.search))fetch('parts/parts.json').then(r=>r.json()).then(p=>{for(const f of [p.character,p.clips])if(f)document.head.append(Object.assign(document.createElement('link'),{rel:'preload',as:'fetch',crossOrigin:'anonymous',href:f}))}).catch(()=>{})
 </script>
@@ -56,7 +51,7 @@ if(!navigator.connection?.saveData&&!(navigator.deviceMemory<=2)&&!/quality=lite
 <section id="contact"><div class="pin"><article class="beat"><small>Freiburg, Germany</small><h2>Let’s talk.</h2><p><a href="mailto:anuragftw1912@gmail.com">anuragftw1912@gmail.com</a></p><a href="https://github.com/fatfreebutter">GitHub</a><a href="https://linkedin.com/in/ultraxcodes">LinkedIn</a><a href="profile.html">Full profile</a></article></div></section>
 </main>
 <aside id="card" aria-live="polite" hidden><button aria-label="Put it back">×</button><div class="logo"></div><small></small><h3></h3><p></p><p class="where"></p></aside>
-<footer><div id="way"><span class="end" aria-hidden="true">New Delhi</span><nav id="route" aria-label="Scenes"></nav><span class="end" aria-hidden="true">Freiburg</span></div><span id="stop"></span><select id="display" aria-label="Graphics quality" title="Graphics quality"><option value="auto">Auto</option><option value="high">High</option><option value="standard">Standard</option><option value="low">Low</option><option value="lite">Illustrated</option></select><div id="switch"><button id="prev" class="up" aria-label="Previous scene"></button><button id="next">Scroll to begin</button></div></footer>
+<footer><div id="way"><span class="end" aria-hidden="true">New Delhi</span><nav id="route" aria-label="Scenes"></nav><span class="end" aria-hidden="true">Freiburg</span></div><span id="stop"></span><select id="display" aria-label="Graphics quality" title="Graphics quality"><option value="auto">Auto</option><option value="high">High</option><option value="standard">Standard</option><option value="low">Low</option><option value="lite">Illustrated</option></select><div id="switch"><button id="prev" hidden class="up" aria-label="Previous scene"></button><button id="next">Scroll to begin</button></div></footer>
 <div id="ghost" aria-hidden="true" hidden></div>
 <output hidden aria-hidden="true"></output>
-<script type="module" src="film.js"></script></body></html>
+<script type="module" src="film.js" onerror="document.body.classList.add('fallback')"></script></body></html>
