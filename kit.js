@@ -73,7 +73,8 @@ export function dots(n,put,{move='',size=1,add=true,uniforms={},soft=true}={}){
  const o=new T.Points(g,m);o.frustumCulled=false;return o
 }
 export const screen={value:810}   // drawing height in pixels, shared by all point clouds
-export function free(root){root.removeFromParent();root.traverse(o=>{o.geometry?.dispose();for(const m of [o.material].flat())if(m){for(const k in m)if(m[k]?.isTexture&&m[k]!==blur)m[k].dispose();for(const u of Object.values(m.uniforms||{}))if(u.value?.isTexture&&u.value!==blur&&!u.value.isRenderTargetTexture)u.value.dispose();m.dispose()}o.skeleton?.dispose();if(o.isInstancedMesh)o.dispose()})}
+// Materials are left alone: disposing one throws away its finished shader, and building that again is what makes a phone stutter.
+export function free(root){root.removeFromParent();root.traverse(o=>{o.geometry?.dispose();for(const m of [o.material].flat())if(m){for(const k in m)if(m[k]?.isTexture&&m[k]!==blur)m[k].dispose();for(const u of Object.values(m.uniforms||{}))if(u.value?.isTexture&&u.value!==blur&&!u.value.isRenderTargetTexture)u.value.dispose()}o.skeleton?.dispose();if(o.isInstancedMesh)o.dispose()})}
 
 // ---------- files ----------
 // Download with progress. Gives up when nothing arrives for 20 seconds.
@@ -98,9 +99,11 @@ export async function unpack(blob){
  const out=new Uint8Array(28+pad+binSize),info=new DataView(out.buffer);let at=12+headSize+planSize
  ;[0x46546C67,2,out.length,pad,0x4E4F534A].forEach((x,i)=>info.setUint32(i*4,x,true))
  out.fill(32,20,20+pad);out.set(head,20);info.setUint32(20+pad,binSize,true);info.setUint32(24+pad,0x4E4942,true)
- plan.forEach(([kind,cols,step],i)=>{
+ let since=performance.now()
+ for(const [i,[kind,cols,step]] of plan.entries()){
+  if(performance.now()-since>5){await new Promise(r=>setTimeout(r));since=performance.now()} // in small bites, so the film keeps moving
  const {byteOffset=0,byteLength:size}=views[i]
- if(kind==='raw'){out.set(new Uint8Array(src,at,size),28+pad+byteOffset);at+=size;return}
+ if(kind==='raw'){out.set(new Uint8Array(src,at,size),28+pad+byteOffset);at+=size;continue}
  const a=new({u8:Uint8Array,u16:Uint16Array,u32:Uint32Array}[kind]||Float32Array)(size/({u8:1,u16:2}[kind]||4)),rows=a.length/cols,oct=kind==='oct',n=(oct?2:cols)*rows,b=new Uint8Array(src,at,n*4);at+=n*4
  for(let c=0,k=0;c<n/rows;c++)for(let j=0,q=0;j<rows;j++,k++){const z=b[k]|b[k+n]<<8|b[k+2*n]<<16|b[k+3*n]<<24;q+=z>>>1^-(z&1);a[j*cols+c]=q*step}
  if(oct)for(let j=0;j<a.length;j+=3){
@@ -109,7 +112,7 @@ export async function unpack(blob){
  const l=Math.hypot(x,y,z);a[j]=x/l;a[j+1]=y/l;a[j+2]=z/l
  }
  out.set(new Uint8Array(a.buffer),28+pad+byteOffset)
- })
+ }
  return out.buffer
 }
 // A walk along the Path_ points of a set. at(d) gives the place and the direction after d metres.

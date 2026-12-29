@@ -155,13 +155,56 @@ async function fetchSet(name){
  }catch(e){console.info('Set '+name+' did not load, using a simple one: '+e.message);o.missing=true}
 }
 const single=r=>{if(mobile)r.traverse(o=>{for(const m of [o.material].flat())if(m)m.forceSinglePass=true})} // see-through things in one pass: half the shaders and draws
+// Asking a shader for its inputs for the first time makes Safari wait for all drawing before it. Ask early, and one shader per frame.
+const known=new WeakSet(),tick=()=>new Promise(r=>setTimeout(r,16))
+async function meet(){
+ for(const p of [...renderer.info.programs]){
+  if(known.has(p))continue;known.add(p)
+  for(let n=0;n<200&&!p.isReady();n++)await tick()
+  if(lite)return
+  p.getUniforms();p.getAttributes();if(ready)await tick()
+ }
+}
 async function warm(i){ // compile and upload before the scene is seen
  const o=stage[i];if(!o||o.warm)return;o.warm=true
- const list=[o.g,o.real?.root].filter(Boolean),was=list.map(r=>r.visible);list.forEach(r=>{r.visible=true;single(r)})
+ const list=[o.g,o.real?.root].filter(Boolean);list.forEach(single)
  // Shaders depend on where they draw to. Without this they were built for the screen, never used, and built again at first sight.
- renderer.setRenderTarget(post.a)
- try{const p=renderer.compileAsync(world,camera);list.forEach((r,j)=>r.visible=was[j]);await Promise.race([p,new Promise(r=>setTimeout(r,10000))])}catch{}
- for(const r of list)r.traverse(m=>{for(const q of [m.material].flat())if(q)for(const k of ['map','emissiveMap'])if(q[k])renderer.initTexture(q[k])})
+ const compile=what=>{renderer.setRenderTarget(post.a);renderer.compile(what,camera,world)}
+ try{
+  if(!ready)compile(world)
+  else{
+   const parts=[];for(const r of list)r.traverse(m=>{if(m.material)parts.push(m)})
+   let since=performance.now()
+   for(const m of parts){
+    const n=renderer.info.programs.length;compile(m)
+    if(renderer.info.programs.length>n)await meet();else if(performance.now()-since>4)await tick();else continue
+    if(lite)return
+    since=performance.now()
+   }
+  }
+  await meet()
+ }catch(e){console.info('Scene '+scenes[i].id+' was not prepared: '+e.message)}
+ if(lite)return
+ const images=new Set();for(const r of list)r.traverse(m=>{for(const q of [m.material].flat())if(q)for(const k of ['map','emissiveMap'])if(q[k])images.add(q[k])})
+ for(const t of images){renderer.initTexture(t);if(ready)await tick();if(lite)return}
+ if(ready)await rehearse(list)
+}
+// The graphics chip finishes a thing only when it is first drawn. So draw it once on a stamp-sized canvas of the same kind, three things per frame.
+const REHEARSAL=31,spare=new T.PerspectiveCamera();spare.layers.set(REHEARSAL);let stamp
+async function rehearse(list){
+ const kind=post.a;if(stamp?.samples!==kind.samples){stamp?.dispose();stamp=new T.WebGLRenderTarget(8,8,{type:kind.texture.type,samples:kind.samples})}
+ world.traverse(l=>{if(l.isLight)l.layers.enable(REHEARSAL)})
+ for(const r of list){
+  const all=[];r.traverse(m=>{if(m.material&&m.geometry)all.push(m)})
+  for(let i=0;i<all.length;i+=3){
+   const some=all.slice(i,i+3),was=some.map(m=>m.frustumCulled),seen=r.visible,auto=renderer.shadowMap.autoUpdate
+   for(const m of some){m.layers.enable(REHEARSAL);m.frustumCulled=false}
+   r.visible=true;renderer.shadowMap.autoUpdate=false
+   try{renderer.setRenderTarget(stamp);renderer.render(world,spare)}
+   finally{some.forEach((m,j)=>{m.layers.disable(REHEARSAL);m.frustumCulled=was[j]});r.visible=seen;renderer.shadowMap.autoUpdate=auto}
+   await tick();if(lite)return
+  }
+ }
 }
 async function supply(){
  if(busy||supplied===current||lite)return;busy=true
@@ -254,7 +297,7 @@ function draw(now){
  requestAnimationFrame(draw)
  if(document.hidden||renderer.getContext().isContextLost()){last=now;return}
  const raw=now-last,dt=clamp(raw/1000,0,.1);last=now
- if(born)age=(now-born)/1000;else{born=now;document.body.classList.add('born');hero.greet()}
+ if(born)age=(now-born)/1000;else{born=now-3000; /* the picture in #first shows this moment */document.body.classList.add('born');hero.greet()}
  // a far jump: shut, move, open
  if(jump.to!=null){jump.v=Math.min(1,jump.v+dt*4.5);if(jump.v>=1){scrollTo({top:jump.to,behavior:'instant'});jump.to=null;flow.x=readScroll();flow.v=0}}else jump.v=Math.max(0,jump.v-dt*2.6)
  // A critically damped chase turns wheel steps into one glide. It always ends exactly on the scroll position.
@@ -357,6 +400,7 @@ async function start(){
  const stills=async()=>{if(lite||ready||shown)return;shown=true;fallback(true);resize();const p=await import('./posters.js').catch(()=>{});if(!ready&&!lite)posters=p?.activatePosters()},early=()=>{if(scrollY>8)stills()},slow=setTimeout(stills,still()?900:mobile?9000:6000)
  addEventListener('scroll',early,{passive:true});early()
  renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'})
+ renderer.debug.checkShaderErrors=query.has('debug')     // asking Safari for each error log stops the page for up to 60 ms
  renderer.toneMapping=T.NeutralToneMapping;renderer.toneMappingExposure=1;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.autoClear=false
  if(!renderer.extensions.has('EXT_color_buffer_float')&&!renderer.extensions.has('EXT_color_buffer_half_float'))return illustrated()
  post=createPost(renderer,mobile)
@@ -370,7 +414,7 @@ async function start(){
  fabric(body.scene);hero.wear(body,camera);single(hero.root);if(moves)hero.learn(moves.animations);if(props)hero.equip(props)
  const at=()=>document.body.classList.contains('fallback')&&current>0?current:scenes.findIndex(s=>'#'+s.id===location.hash)
  const first=Math.max(0,at());build(first)
- await Promise.race([Promise.all([fetchSet(scenes[first].set).then(()=>warm(first)),post.compile()]),new Promise(r=>setTimeout(r,8000))])
+ await Promise.race([Promise.all([Promise.all([fetchSet(scenes[first].set),stage[first].wait]).then(()=>warm(first)),post.compile()]),new Promise(r=>setTimeout(r,8000))])
  if(lite)return
  const i=at()
  clockAt=performance.now();ready=true;clearTimeout(slow);removeEventListener('scroll',early);posters?.();fallback(false);resize()

@@ -105,11 +105,14 @@ body:not(.fallback) #mask .beat,body:not(.fallback) #mask .beat p{color:#17121f;
 #cover{position:fixed;inset:0;width:100%;height:100svh;object-fit:cover;background:#07060b;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s,visibility .5s}#cover.on{opacity:1;visibility:visible;transition-duration:.15s}
 .fallback #cover{display:none}
 @media(max-aspect-ratio:11/10){#cover{height:66svh;object-position:68% center;box-shadow:0 40svh 0 40svh #07060b}#cover[data-side=right]{object-position:32% center}}
-/* While the film loads, a faint eclipse waits where the real one will light up. */
-body:after{content:'';position:fixed;left:50%;top:44svh;width:34svh;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;opacity:.75;transition:opacity .9s;box-shadow:0 0 2px 1px #cdb2ff,-10px 0 46px 4px #8a45ff,14px 0 60px 2px #ff3558aa,inset 0 0 26px #8a45ff55}
-body:is(.born,.fallback):after{opacity:0}
-@media(max-aspect-ratio:11/10){body:after{top:36svh;width:44vw}}
-@media(prefers-reduced-motion:no-preference){body:not(.born):after{animation:wait 1.8s ease-in-out infinite alternate}@keyframes wait{from{scale:.96;opacity:.45}to{scale:1.03;opacity:.85}}}
+/* The first picture of the film. It is there at once, and the film goes on from exactly this picture. */
+#first{position:fixed;inset:0;height:100svh;pointer-events:none;transition:opacity .5s,visibility .5s}#first img{width:100%;height:100%;object-fit:cover}
+body:is(.born,.fallback) #first{opacity:0;visibility:hidden}.fallback #first{display:none}
+@media(pointer:coarse){#first{height:100lvh}}
+@media(prefers-reduced-motion:no-preference){#first img{animation:come 1.1s cubic-bezier(.16,1,.3,1) backwards}@keyframes come{from{scale:1.12;opacity:0;filter:brightness(2)}}}
 /* Until film.js has placed the scenes, only the first one shows. */
 body:not(.up):not(.fallback) section:not(#home) .pin{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){body:not(.up):not(.fallback) #home .beat{--shift:1}} /* where film.js will put it, so his name does not jump */
+/* When the address bar slides away, the shade under the text must reach the new bottom edge too. */
+@media(pointer:coarse){body:not(.fallback) .pin{overflow:visible}body:not(.fallback) .pin:before{bottom:calc(100svh - 100lvh)}}
+.fallback .beat{translate:none}

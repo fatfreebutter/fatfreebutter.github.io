@@ -22,7 +22,8 @@ document.body.classList.remove('fallback')
 if(!navigator.connection?.saveData&&!(navigator.deviceMemory<=2)&&!/quality=lite/.test(location.search))fetch('parts/parts.json').then(r=>r.json()).then(p=>{for(const f of [p.character,p.clips])if(f)document.head.append(Object.assign(document.createElement('link'),{rel:'preload',as:'fetch',crossOrigin:'anonymous',href:f}))}).catch(()=>{})
 </script>
 <canvas id="space" aria-hidden="true"></canvas>
-<header><a class="brand" href="#home" aria-label="Home">A<span>✳</span></a><nav aria-label="Main"><a href="#story">Story</a><a href="#lab">Skills</a><a href="#work">Work</a><a href="https://fatfreebutter.github.io/resume.pdf">CV</a><a href="#contact">Contact</a></nav></header>
+<picture id="first"><source media="(max-aspect-ratio:11/10)" srcset="posters/hello-phone.webp"><img src="posters/hello.webp" alt="" fetchpriority="high" decoding="sync"></picture>
+<header><a class="brand" href="#home" aria-label="Home">A<span>✳︎</span></a><nav aria-label="Main"><a href="#story">Story</a><a href="#lab">Skills</a><a href="#work">Work</a><a href="https://fatfreebutter.github.io/resume.pdf">CV</a><a href="#contact">Contact</a></nav></header>
 <main>
 <section id="home"><div class="pin"><div class="beat"><h1><em>Hey, I’m</em> ANURAG<span>.</span></h1><p class="who">MSc Computer Science student, University&nbsp;of&nbsp;Freiburg.<br>Research assistant, Uniklinikum&nbsp;Freiburg.<br><a class="quick" href="profile.html">In a hurry? Everything on one page</a></p><p class="role">SECURITY<br><span>+</span> MACHINE<br>LEARNING</p></div></div></section>
 <section id="story"><div class="pin"><article class="beat"><small><span>HCLTech, Noida</span><span>2022–2025</span></small><h2><b data-count="80000">80,000+</b><br>endpoints.</h2><p>I started out as a cyber security analyst. My job was to decide who gets the keys. I managed privileged access to enterprise Unix and Linux systems with BeyondTrust.</p></article></div></section>

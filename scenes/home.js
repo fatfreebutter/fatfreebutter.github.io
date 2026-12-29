@@ -59,14 +59,14 @@ export default {
   const fx=new T.Group(),loop=new T.Group(),dust=dots(phone?320:620,i=>({p:[(rnd(i)-.5)*7,(rnd(i+400)-.42)*5,(rnd(i+900)-.75)*6],c:['#ffb0c4','#a884ff','#ffffff','#ff7a5c'][i%4],s:.008+.028*rnd(i+77)**4}),{uniforms:{burst:{value:0}},move:'p*=1.+burst*(.6+f);p+=.18*vec3(sin(t*.31+f*40.),sin(t*.23+f*70.),cos(t*.27+f*90.));a=.35+.4*sin(t*(.6+f)+f*30.);'})
   const sun=eclipse(),way=track(phone?.29:.325),tram=new T.Group(),lamp=glow('#ffd9a0',.17,0),shine=glow('#ff3b2f',.42,0)
   loop.add(way.g,tram,lamp,shine);fx.add(dust,sun,loop)
-  // The page does not wait for the tram. It joins the line when it has arrived.
-  download('tram.glb').then(unpack).then(b=>new GLTFLoader().parseAsync(b,'')).then(({scene})=>{
+  // At the start the film waits for the tram, because the first picture shows it. Without a tram it runs too.
+  const wait=download('tram.glb').then(unpack).then(b=>new GLTFLoader().parseAsync(b,'')).then(({scene})=>{
    if(!fx.parent?.parent){free(scene);return}
    const box=new T.Box3().setFromObject(scene),mid=box.getCenter(V()),k=.155/(box.max.x-box.min.x)
    scene.traverse(o=>{if(o.isMesh)o.material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false});if(o.isMesh)o.material.color.setScalar(1.35)})
    scene.position.sub(V(mid.x,box.min.y,mid.z));const g=new T.Group();g.scale.setScalar(k);g.add(scene);tram.add(g);tram.userData.ready=true
   }).catch(e=>console.info('The tram did not load: '+e.message))
-  return {fx,dust,sun,loop,way,tram,lamp,shine,rx:phone?.29:.325}
+  return {fx,wait,dust,sun,loop,way,tram,lamp,shine,rx:phone?.29:.325}
  },
  update(t,{o,time,age,hero,camera}){
   const a=angle(age,time,t),laid=grown(age,t),open=ramp(t,.4,.85),{way,tram,lamp,shine,sun}=o

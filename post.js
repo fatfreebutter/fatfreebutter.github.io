@@ -152,5 +152,5 @@ export function createPost(renderer,mobile){
  if(t.samples!==samples)t.dispose()
  t.samples=samples;t.texture.generateMipmaps=tier<2;t.texture.minFilter=tier<2?T.LinearMipmapLinearFilter:T.LinearFilter
  if(t===b&&tier===2)t.setSize(1,1);else t.setSize(w,h)
- }u.aspect.value=w/h},draw(){renderer.setRenderTarget(null);renderer.render(scene,view)},compile(){renderer.setRenderTarget(null);return renderer.compileAsync(scene,view)}}
+ }u.aspect.value=w/h;for(const t of [a,b])renderer.initRenderTarget(t)},draw(){renderer.setRenderTarget(null);renderer.render(scene,view)},compile(){renderer.setRenderTarget(null);return renderer.compileAsync(scene,view)}}
 }

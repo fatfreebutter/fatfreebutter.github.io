@@ -75,5 +75,5 @@ export function prepare(root,{instanced=true}={}){
    const w=u.uWave.value;for(const m of waves)m.opacity=w;if(waves.length)for(const m of tinted)m.color.copy(base).multiplyScalar(.8+.2*w)},
   tint(c){base.set(c);for(const m of tinted)m.color.set(c)},
   cam(name,camera){const o=at[name];o.updateWorldMatrix(true,false);o.matrixWorld.decompose(camera.position,camera.quaternion,new T.Vector3());camera.fov=o.userData.fov??35;camera.updateProjectionMatrix()},
-  dispose(){root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose();o.isInstancedMesh&&o.dispose()}})}}
+  dispose(){root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.isInstancedMesh&&o.dispose()}})}}
 }

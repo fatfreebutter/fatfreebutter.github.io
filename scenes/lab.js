@@ -30,9 +30,13 @@ function symbol(x,g,hue){
  else if(g===6){x.beginPath();x.roundRect(8,18,52,38,10);x.stroke();go([34,18],[34,6]);dot(24,36,5);dot(44,36,5)}
  else{x.beginPath();x.arc(32,32,15,0,7);x.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;go([32+21*Math.cos(a),32+21*Math.sin(a)],[32+27*Math.cos(a),32+27*Math.sin(a)])}}
 }
-function paint(cell){
- const c=atlas?.image||document.createElement('canvas');c.width=COLS*cell;c.height=ROWS*cell;const x=c.getContext('2d'),u=cell/256,font=(w,s)=>`${w} ${s*u}px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif`
- tiles.forEach((t,i)=>{
+let painting=0
+async function paint(cell){ // in small bites, so the film keeps moving
+ const turn=++painting,c=atlas?.image||document.createElement('canvas');c.width=COLS*cell;c.height=ROWS*cell;const x=c.getContext('2d'),u=cell/256,font=(w,s)=>`${w} ${s*u}px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif`
+ if(!atlas){atlas=new T.CanvasTexture(c);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=8}
+ let since=performance.now()
+ for(const [i,t] of tiles.entries()){
+  if(performance.now()-since>4){await new Promise(r=>setTimeout(r));if(turn!==painting)return;since=performance.now()}
   const X=i%COLS*cell,Y=Math.floor(i/COLS)*cell,hue=HUE[t.g],im=art[t.b.dataset.logo];x.save();x.translate(X,Y);x.beginPath();x.rect(2,2,cell-4,cell-4);x.clip();x.textAlign='center'
   if(im){x.drawImage(im,64*u,38*u,128*u,128*u);x.fillStyle='#fff';let s=27;x.font=font(700,s);while(x.measureText(t.name).width>214*u)x.font=font(700,--s);x.fillText(t.name,128*u,216*u)}
   else{ // no logo: the name itself is the picture, set large, with a mark in the colour of its group
@@ -40,8 +44,8 @@ function paint(cell){
    x.textAlign='left';x.fillStyle='#fff';const h=(s+2)*1.02*u;rows.forEach((r,k)=>x.fillText(r,22*u,226*u-(rows.length-1-k)*h));x.translate(22*u,20*u);x.scale(u,u);symbol(x,t.g,hue)
   }
   x.restore()
- })
- if(!atlas){atlas=new T.CanvasTexture(c);atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=8}atlas.needsUpdate=true
+ }
+ atlas.needsUpdate=true
 }
 const material=()=>new T.ShaderMaterial({transparent:true,uniforms:{map:{value:atlas},time:{value:0},grid:{value:new T.Vector2(COLS,ROWS)}},
  vertexShader:`attribute vec2 cell;attribute vec3 hue;attribute vec3 state;varying vec2 vU,vC;varying vec3 vN,vV,vH,vS;varying float vF;
