@@ -1,0 +1,15 @@
+{
+ "character": "parts/character.glb?d6430b",
+ "clips": "parts/clips.glb?1e4075",
+ "sets": {
+  "delhi": "parts/delhi.glb?f1a3c8",
+  "flight": "parts/flight.glb?6bf90f",
+  "lab": "parts/lab.glb?20303f",
+  "night": "parts/night.glb?dd3ef8",
+  "office": "parts/office.glb?0b0e80",
+  "ops": "parts/ops.glb?91d816",
+  "projects": "parts/projects.glb?b18f58",
+  "university": "parts/university.glb?b33da9"
+ },
+ "meta": "parts/clips.json"
+}
